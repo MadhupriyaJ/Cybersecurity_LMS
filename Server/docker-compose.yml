@@ -1,0 +1,13 @@
+services:
+  linux-terminal:
+    build: ./Backend/linux-terminal
+    container_name: restricted-linux
+    ports:
+      - "8080:8080"
+
+  windows-cmd:
+    build: ./Backend/windows-cmd
+    container_name: restricted-cmd
+    ports:
+      - "8081:8081"
+
