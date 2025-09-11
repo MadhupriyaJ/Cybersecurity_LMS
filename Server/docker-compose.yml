@@ -1,13 +1,59 @@
-services:
-  linux-terminal:
-    build: ./Backend/linux-terminal
-    container_name: restricted-linux
-    ports:
-      - "8080:8080"
+# services:
+#   linux-terminal:
+#     build: ./Backend/linux-terminal
+#     container_name: restricted-linux
+#     ports:
+#       - "8080:8080"
 
-  windows-cmd:
-    build: ./Backend/windows-cmd
-    container_name: restricted-cmd
-    ports:
-      - "8081:8081"
+#   windows-cmd:
+#     build: ./Backend/windows-cmd
+#     container_name: restricted-cmd
+#     ports:
+#       - "8081:8081"
 
+# version: "3.9" 
+ 
+services: 
+  linux-terminal: 
+    build: ./Backend/Linux-Terminal 
+    container_name: restricted-linux 
+    ports: 
+      - "8080:8080" 
+ 
+  windows-cmd: 
+    build: ./Backend/Windows-CMD 
+    container_name: restricted-cmd 
+    ports: 
+      - "8081:8081" 
+ 
+  wireshark: 
+    build: ./Backend/wireshark 
+    container_name: wireshark-cli 
+    ports: 
+      - "8082:8082" 
+ 
+  kali: 
+    build: ./Backend/Kalilinux 
+    container_name: kali-linux 
+    ports: 
+      - "2222:22" # SSH 
+ 
+  ubuntu: 
+    build: ./Backend/Ubuntu 
+    container_name: ubuntu-server 
+    ports: 
+      - "2223:22" # SSH 
+ 
+  windows-server: 
+    build: ./Backend/Windows-server 
+    container_name: windows-server 
+    ports: 
+      - "2224:22" # SSH 
+ 
+  packettracer: 
+    build: ./Backend/Cisco-pocket-tracer 
+    container_name: cisco-packettracer 
+    ports: 
+      - "5900:5900"  # VNC 
+      - "8083:8080"  # noVNC 
+ 

@@ -1,0 +1,39 @@
+# docker/windows/Dockerfile 
+# Use a tag that matches your host's Windows build (e.g., ltsc2022) 
+FROM mcr.microsoft.com/windows/servercore:ltsc2022 
+ 
+# Use PowerShell for the rest of the RUN commands 
+SHELL ["powershell", "-Command"] 
+ 
+# Optional: Set local user & password at build time 
+ARG USERNAME=winuser 
+ARG PASSWORD=P@ssw0rd! 
+ 
+# Enable TLS 1.2 for downloads (good practice) 
+RUN [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 
+ 
+# Install OpenSSH Server using Windows optional features (or via winget on newer images) 
+RUN Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0 ; \ 
+    Set-Service -Name sshd -StartupType 'Automatic' ; \ 
+    if (!(Test-Path 'C:\ProgramData\ssh')) { New-Item -ItemType Directory -Path 'C:\ProgramData\ssh' | 
+Out-Null } 
+ 
+# Allow password auth in sshd_config 
+RUN $cfg='C:\ProgramData\ssh\sshd_config' ; \ 
+    if (!(Test-Path $cfg)) { Start-Service sshd; Stop-Service sshd } ; \ 
+    (Get-Content $cfg) -replace '#?PasswordAuthentication no','PasswordAuthentication yes' | Set-Content 
+$cfg ; \ 
+    (Get-Content $cfg) -replace '#?PubkeyAuthentication yes','PubkeyAuthentication yes' | Set-Content $cfg 
+ 
+# Create a local user and add to Administrators 
+RUN net user $env:USERNAME $env:PASSWORD /add /y ; \ 
+    net localgroup Administrators $env:USERNAME /add 
+ 
+# Open SSH port 
+EXPOSE 22 
+ 
+# Default directory 
+WORKDIR C:\\ 
+ 
+# Start sshd in foreground 
+ENTRYPOINT ["powershell","-Command","Start-Service sshd; Wait-Process -Name sshd -Timeout 2147483"] 
