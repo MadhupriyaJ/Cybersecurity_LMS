@@ -13,6 +13,9 @@
 
 # version: "3.9" 
  
+
+version: "3.9" 
+
 services: 
   linux-terminal: 
     build: ./Backend/Linux-Terminal 
@@ -38,22 +41,22 @@ services:
     ports: 
       - "2222:22" # SSH 
  
-  ubuntu: 
-    build: ./Backend/Ubuntu 
-    container_name: ubuntu-server 
-    ports: 
-      - "2223:22" # SSH 
+  # ubuntu: 
+  #   build: ./Backend/Ubuntu 
+  #   container_name: ubuntu-server 
+  #   ports: 
+  #     - "2223:22" # SSH 
  
-  windows-server: 
-    build: ./Backend/Windows-server 
-    container_name: windows-server 
-    ports: 
-      - "2224:22" # SSH 
+  # windows-server: 
+  #   build: ./Backend/Windows-server 
+  #   container_name: windows-server 
+  #   ports: 
+  #     - "2224:22" # SSH 
  
-  packettracer: 
-    build: ./Backend/Cisco-pocket-tracer 
-    container_name: cisco-packettracer 
-    ports: 
-      - "5900:5900"  # VNC 
-      - "8083:8080"  # noVNC 
+  # packettracer: 
+  #   build: ./Backend/Cisco-pocket-tracer 
+  #   container_name: cisco-packettracer 
+  #   ports: 
+  #     - "5900:5900"  # VNC 
+  #     - "8083:8080"  # noVNC 
  

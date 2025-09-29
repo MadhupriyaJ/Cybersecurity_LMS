@@ -49,6 +49,38 @@ app.get("/api/topics/:id", async (req, res) => {
   }
 });
 
+// level filter 
+app.get("/api/topics/level/:level", async (req, res) => {
+  const { level } = req.params;
+  try {
+    let pool = await sql.connect(dbConfig);
+    let result = await pool.request()
+      .input("Level", sql.NVarChar, level)
+      .query("SELECT * FROM ComputerBasics WHERE Level = @Level");
+    res.json(result.recordset);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching by level");
+  }
+});
+
+app.get("/api/topics/level/:level/:id", async (req, res) => {
+  const { level, id } = req.params;
+  try {
+    let pool = await sql.connect(dbConfig);
+    let result = await pool.request()
+      .input("Level", sql.NVarChar, level)
+      .input("Id", sql.Int, id)
+      .query("SELECT * FROM ComputerBasics WHERE Level=@Level AND Id=@Id");
+
+    res.json(result.recordset);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching by level & id");
+  }
+});
+
+
 
 // READ all
 app.get("/api/topics/all", async (req, res) => {
@@ -64,7 +96,7 @@ app.get("/api/topics/all", async (req, res) => {
 
 // CREATE
 app.post("/api/topics", async (req, res) => {
-  const { Id, MainTitle, SectionTitle, Description, Question, Hint, ImagePath, ContentType, lab, SectionSubTitle } = req.body;
+  const { Id, MainTitle, SectionTitle, Description, Question, Hint, ImagePath, ContentType, lab, SectionSubTitle,Level  } = req.body;
 
   try {
     let pool = await sql.connect(dbConfig);
@@ -79,9 +111,10 @@ app.post("/api/topics", async (req, res) => {
       .input("ContentType", sql.NVarChar, ContentType)
       .input("lab", sql.NVarChar, lab)
       .input("SectionSubTitle", sql.NVarChar, SectionSubTitle)
+       .input("Level", sql.NVarChar, Level)  // ✅ added Level
       .query(`INSERT INTO ComputerBasics 
-        (Id, MainTitle, SectionTitle, Description, Question, Hint, ImagePath, ContentType, lab, SectionSubTitle) 
-        VALUES (@Id, @MainTitle, @SectionTitle, @Description, @Question, @Hint, @ImagePath, @ContentType, @lab, @SectionSubTitle)`);
+        (Id, MainTitle, SectionTitle, Description, Question, Hint, ImagePath, ContentType, lab, SectionSubTitle,Level) 
+        VALUES (@Id, @MainTitle, @SectionTitle, @Description, @Question, @Hint, @ImagePath, @ContentType, @lab, @SectionSubTitle, @Level)`);
 
     res.status(201).send("Topic inserted");
   } catch (err) {
@@ -94,7 +127,7 @@ app.post("/api/topics", async (req, res) => {
 // UPDATE
 app.put("/api/topics/:id", async (req, res) => {
   const { id } = req.params;
-  const { MainTitle, SectionTitle, Description, Question, Hint, ImagePath, ContentType, lab, SectionSubTitle } = req.body;
+  const { MainTitle, SectionTitle, Description, Question, Hint, ImagePath, ContentType, lab, SectionSubTitle, Level } = req.body;
 
   try {
     let pool = await sql.connect(dbConfig);
@@ -109,10 +142,11 @@ app.put("/api/topics/:id", async (req, res) => {
       .input("ContentType", sql.NVarChar, ContentType)
       .input("lab", sql.NVarChar, lab)
       .input("SectionSubTitle", sql.NVarChar, SectionSubTitle)
+      .input("Level", sql.NVarChar, Level) // ✅ added Level
       .query(`UPDATE ComputerBasics SET 
         MainTitle=@MainTitle, SectionTitle=@SectionTitle, Description=@Description, 
         Question=@Question, Hint=@Hint, ImagePath=@ImagePath, ContentType=@ContentType, 
-        lab=@lab, SectionSubTitle=@SectionSubTitle 
+        lab=@lab, SectionSubTitle=@SectionSubTitle , Level=@Level
         WHERE Id=@Id`);
 
     res.send("Topic updated");

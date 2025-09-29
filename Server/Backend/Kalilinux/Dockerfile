@@ -1,43 +1,34 @@
-# docker/kali/Dockerfile 
-FROM kalilinux/kali-rolling 
- 
-# Avoid tzdata prompts 
-ENV DEBIAN_FRONTEND=noninteractive 
- 
-# Optional: pass your username & password at build time 
-ARG USERNAME=kali 
-ARG PASSWORD=kali 
- 
-# Update + core packages + headless kali tools + openssh-server 
-RUN apt-get update && \ 
-    apt-get -y dist-upgrade && \ 
-    apt-get install -y --no-install-recommends \ 
-        ca-certificates sudo vim curl wget git \ 
-        openssh-server net-tools iproute2 \ 
-        # kali meta for common CLI tools (nmap, hydra, wfuzz, sqlmap, etc.) 
-        kali-linux-headless && \ 
-    rm -rf /var/lib/apt/lists/* 
- 
-# Create non-root user with sudo (no password prompt for sudo by default) 
-RUN useradd -m -s /bin/bash "$USERNAME" && echo "$USERNAME:$PASSWORD" | chpasswd && \
-    usermod -aG sudo "$USERNAME" && \
-    echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME && \
-    chmod 0440 /etc/sudoers.d/$USERNAME
+# docker/kali/Dockerfile
+FROM kalilinux/kali-rolling
 
-# SSH setup 
-RUN mkdir -p /var/run/sshd && \ 
-    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \ 
-    sed -i 's/UsePAM yes/UsePAM no/' /etc/ssh/sshd_config 
- 
-# Expose SSH 
-EXPOSE 22 
- 
-# Default to the non-root user (comment this if you prefer root) 
-USER $USERNAME 
-WORKDIR /home/$USERNAME 
- 
-# Switch to root only to launch sshd at container start 
-USER root 
-CMD ["/usr/sbin/sshd","-D","-e"] 
- 
- 
+# non-interactive build
+ENV DEBIAN_FRONTEND=noninteractive
+
+# core packages + openssh
+RUN apt-get update && \
+    apt-get -y dist-upgrade && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates sudo vim curl wget git \
+      openssh-server net-tools iproute2 kali-linux-headless && \
+    rm -rf /var/lib/apt/lists/*
+
+# create a non-root user (no password set / locked)
+RUN useradd -m -s /bin/bash kali && \
+    passwd -l kali && \
+    usermod -aG sudo kali && \
+    echo "kali ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/kali && \
+    chmod 0440 /etc/sudoers.d/kali
+
+# prepare SSH server and disable password auth (use public key auth only)
+RUN mkdir -p /var/run/sshd /home/kali/.ssh && \
+    chown -R kali:kali /home/kali && \
+    chmod 700 /home/kali/.ssh && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
+    sed -i 's/#PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config && \
+    sed -i 's/UsePAM yes/UsePAM no/' /etc/ssh/sshd_config
+
+EXPOSE 22
+
+# run sshd in foreground (run as root so sshd can bind to port 22)
+USER root
+CMD ["/usr/sbin/sshd","-D","-e"]

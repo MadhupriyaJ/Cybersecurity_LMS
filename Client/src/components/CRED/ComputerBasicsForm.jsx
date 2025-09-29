@@ -4,6 +4,7 @@ import axios from "axios";
 const API_URL = "http://localhost:5000/api/topics";
 
 export default function ComputerBasicsForm() {
+  
   const [formData, setFormData] = useState({
     Id: "",
     MainTitle: "",
@@ -15,6 +16,7 @@ export default function ComputerBasicsForm() {
     ContentType: "",
     lab: "",
     SectionSubTitle: "",
+    Level: ""
   });
 
   const [topics, setTopics] = useState([]);

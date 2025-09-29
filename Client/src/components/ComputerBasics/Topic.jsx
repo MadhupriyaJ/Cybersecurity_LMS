@@ -36,7 +36,7 @@ function Topic({ topicData }) {
   return (
     <>
       {topicData.map((row, index) => (
-        <div key={index} className="pl-4 text-gray-700">
+        <div key={index} className="pl-4 text-gray-700 ">
           {/* Section Title */}
           {row.SectionTitle && (
             <p className="text-xl font-semibold pt-3">{row.SectionTitle}</p>
